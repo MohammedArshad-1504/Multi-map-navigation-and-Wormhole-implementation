@@ -1,0 +1,34 @@
+1.Start 
+  1.1 initialize ros node
+  1.2 Set current map (default is room1)
+  1.3 Start action server to listen for navigation goals
+
+2.When a new goal comes in:
+  2.1 If target map is same as current map:
+        → just send goal directly to move_base
+  2.2 Else (target map is different):
+        → check wormhole database for entry between current map and target map
+    2.21    If wormhole found:
+            → navigate to wormhole entrance in current map
+    2.22        If success:
+                → kill old map nodes (map_server, amcl, move_base)
+                → launch new map nodes for target map
+                → publish initial pose at wormhole exit so robot knows where it is
+                → wait a bit for AMCL to stabilize
+                → update current_map = target_map
+                → send final navigation goal in new map
+    2.23        Else:
+                → print error (couldn’t reach wormhole)
+  2.4   Else:
+            → print error (no wormhole found in database)
+
+3. Helper functions:
+  3.1 navigateTo(x, y, w) → send goal to move_base, wait, return success/fail
+  3.2 getWormhole(db_path, from_map, to_map) → query SQLite, return wormhole or fail
+  3.3 publishInitialPose(x, y, w) → publish pose multiple times for AMCL
+  3.4 waitForAMCLStable(timeout) → check /amcl_pose covariance until stable or timeout
+
+4. Main program:
+   4.1 - ros::init(...)
+   4.2 - create MultiMapNavigator instance
+   4.3 - ros::spin()

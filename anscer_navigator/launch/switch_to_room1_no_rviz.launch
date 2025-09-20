@@ -1,0 +1,13 @@
+<launch>
+  <!-- Map Server -->
+  <node pkg="map_server" type="map_server" name="map_server" args="$(find anscer_navigator)/maps/room1.yaml"/>
+
+  <!-- AMCL -->
+  <node pkg="amcl" type="amcl" name="amcl" output="screen">
+    <param name="use_map_topic" value="true"/>
+  </node>
+
+  <!-- Move Base -->
+  <node pkg="move_base" type="move_base" name="move_base" output="screen"/>
+</launch>
+
